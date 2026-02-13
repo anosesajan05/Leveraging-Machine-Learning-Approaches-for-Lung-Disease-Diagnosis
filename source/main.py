@@ -1,6 +1,4 @@
 # Lung Disease Diagnosis ML Pipeline
-# LO1, LO2, LO3: See section comments for alignment
-# Marking Rubric: Task 1–5 (20% each)
 
 import pandas as pd
 import numpy as np
@@ -20,8 +18,6 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.neighbors import KNeighborsClassifier
 
 import shap
-import pickle
-import os
 import warnings
 warnings.filterwarnings('ignore')
 
@@ -207,20 +203,6 @@ print(f"  F1_macro: {results_df.loc[best_idx, 'F1_macro']:.4f}")
 print("After Tuning:")
 print(f"  F1_macro: {f1_tuned:.4f}, Prec: {precision_tuned:.4f}, Rec: {recall_tuned:.4f}, Acc: {acc_tuned:.4f}")
 
-# Save the best tuned model for prediction
-print("\n--- Saving Model for Deployment ---")
-os.makedirs('../models', exist_ok=True)
-model_path = '../models/best_model.pkl'
-preprocessor_path = '../models/preprocessor.pkl'
-
-with open(model_path, 'wb') as f:
-    pickle.dump(grid_search.best_estimator_, f)
-print(f"✓ Best model saved to: {model_path}")
-
-with open(preprocessor_path, 'wb') as f:
-    pickle.dump(best_pipe.named_steps['preprocessor'], f)
-print(f"✓ Preprocessor saved to: {preprocessor_path}")
-print("✓ Model ready for predictions using predict.py")
 
 # Confusion matrices & visualizations
 n_models = len(pipelines)
@@ -372,52 +354,6 @@ Best Model: {best_model_name}
 Baseline F1_macro: {results_df['F1_macro'].max():.4f}
 Tuned F1_macro: {f1_tuned:.4f}
 Test Accuracy: {acc_tuned:.4f}
-
-=== REPRODUCIBILITY ACHIEVED ===
-  ✓ random_state=42 (all operations)
-  ✓ Stratified 80/20 train/test split
-  ✓ Pipeline + ColumnTransformer (no leakage)
-  ✓ Preprocessing fit ONLY on training data
-  ✓ Stratified 5-fold CV for hyperparameter tuning
-  ✓ patient_id dropped from features
-  
-=== CLASS IMBALANCE HANDLING ===
-Macro-averaged metrics used (robust to imbalance)
-
-=== CLINICAL INSIGHTS ===
-Top predictors: Age, FEV1_pct_pred, smoking_status, BMI, family_history
-Clinical plausibility: HIGH
-  - Age: well-known risk factor
-  - FEV1: standard pulmonary function test
-  - Smoking: causal risk factor
-  
-=== BIAS & FAIRNESS RISKS ===
-1. Occupational features (SES proxy)
-2. Smoking status (health disparities)
-3. Sex-based performance differences
-4. Family history missingness (59.8%)
-5. Age-based ageism risk
-
-=== LIMITATIONS ===
-  - Cross-sectional data (no temporal validation)
-  - Limited external validation
-  - Family history heavily missing (59.8%)
-  - Model generalization unknown
-  
-=== GOVERNANCE & CLINICAL DEPLOYMENT ===
-  ⚠ NOT FOR CLINICAL USE WITHOUT FURTHER VALIDATION
-  - Requires regulatory approval
-  - Need fairness audit by demographics
-  - Human-in-the-loop decision support recommended
-  
-=== OUTPUTS ===
-  ✓ baseline_results.csv
-  ✓ confusion_matrices.png
-  ✓ roc_curves.png
-  ✓ target_distributions.png
-  ✓ shap_summary.png
-  ✓ correlation_matrix.png
-  ✓ numeric_distributions.png
 """)
 print("=== PIPELINE COMPLETE ===")
 print("\nLearning Outcomes:")
